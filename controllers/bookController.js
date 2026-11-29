@@ -1,6 +1,7 @@
-import Book from '../models/Book.js';
+﻿import Book from '../models/Book.js';
 
-// GET /api/books → list every book in the collection.
+// @desc    Get all books
+// @route   GET /api/books
 export const getBooks = async (req, res) => {
   try {
     const books = await Book.find();
@@ -10,7 +11,8 @@ export const getBooks = async (req, res) => {
   }
 };
 
-// GET /api/books/:id → fetch one book by its Mongo _id.
+// @desc    Get single book by ID
+// @route   GET /api/books/:id
 export const getBookById = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
@@ -21,17 +23,19 @@ export const getBookById = async (req, res) => {
   }
 };
 
-// POST /api/books → create a new book from the JSON request body.
+// @desc    Create a new book
+// @route   POST /api/books
 export const createBook = async (req, res) => {
   try {
     const book = await Book.create(req.body);
     res.status(201).json({ success: true, data: book });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(400).json({ success: false, message: err.message });
   }
 };
 
-// PUT /api/books/:id → update an existing book with the fields in the body.
+// @desc    Update a book by ID
+// @route   PUT /api/books/:id
 export const updateBook = async (req, res) => {
   try {
     const book = await Book.findByIdAndUpdate(req.params.id, req.body, {
@@ -41,16 +45,33 @@ export const updateBook = async (req, res) => {
     if (!book) return res.status(404).json({ success: false, message: 'Book not found' });
     res.json({ success: true, data: book });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(400).json({ success: false, message: err.message });
   }
 };
 
-// DELETE /api/books/:id → remove a book by id.
+// @desc    Delete a book by ID
+// @route   DELETE /api/books/:id
 export const deleteBook = async (req, res) => {
   try {
     const book = await Book.findByIdAndDelete(req.params.id);
     if (!book) return res.status(404).json({ success: false, message: 'Book not found' });
-    res.json({ success: true, message: 'Book deleted' });
+    res.json({ success: true, message: 'Book deleted', data: book });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+// @desc    Search books by title or author
+// @route   GET /api/books/search?q=orwell
+export const searchBooks = async (req, res) => {
+  try {
+    const q = (req.query.q || '').trim();
+    if (!q) return res.status(400).json({ success: false, message: 'Query q is required' });
+    const safe = q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const books = await Book.find({
+      $or: [{ title: new RegExp(safe, 'i') }, { author: new RegExp(safe, 'i') }],
+    });
+    res.json({ success: true, count: books.length, data: books });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

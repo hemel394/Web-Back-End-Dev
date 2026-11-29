@@ -5,11 +5,13 @@ import {
   createBook,
   updateBook,
   deleteBook,
+  searchBooks,
 } from '../controllers/bookController.js';
 
 const router = express.Router();
 
 router.get('/', getBooks);
+router.get('/search', searchBooks);
 router.get('/:id', getBookById);
 router.post('/', createBook);
 router.put('/:id', updateBook);
