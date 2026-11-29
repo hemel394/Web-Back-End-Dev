@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import dotenv from 'dotenv';
-import Book from './models/Book.js';
+import Book from '../models/Book.js';
 
 dotenv.config();
 
